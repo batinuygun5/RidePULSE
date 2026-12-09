@@ -208,6 +208,12 @@
 
       <!-- Sağ: "Sürüşünü Yönet" İkon Butonları + Koyu/Aydınlık Mod -->
       <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button onclick="openCommunityPage()" class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm" style="background:var(--accent-primary)">
+          <i data-lucide="messages-square" class="w-4 h-4"></i> Deneyimler
+        </button>
+        <button id="account-nav-btn" onclick="openAuthModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold surface-subtle text-main">
+          <i data-lucide="user-round" class="w-4 h-4"></i><span id="account-nav-label">Üye Ol / Giriş</span>
+        </button>
         <span class="hidden lg:inline-block text-xs font-semibold uppercase tracking-wider text-dim mr-1">
           Sürüşünü Yönet:
         </span>
@@ -333,6 +339,73 @@
       <div id="detail-content" class="space-y-6"></div>
     </section>
 
+    <!-- GÖRÜNÜM C: TOPLULUK DENEYİMLERİ -->
+    <section id="view-community" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="closeCommunityPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm surface-card text-main">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Ana Sayfaya Dön
+        </button>
+        <button onclick="openAuthModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-white" style="background:var(--accent-primary)">Üye Ol / Giriş Yap</button>
+      </div>
+      <div class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="max-w-2xl">
+          <span class="text-xs font-extrabold tracking-widest uppercase" style="color:var(--accent-primary)">RidePULSE Community</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-main mt-2">Sürüş deneyimini paylaş.</h1>
+          <p class="text-sm sm:text-base text-sub mt-2">Aracınla yaşadıklarını, bakım tecrübelerini ve tavsiyelerini fotoğraflarla diğer sürücülere aktar.</p>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button onclick="openExperienceForm()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white" style="background:var(--accent-primary)">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Deneyim Paylaş
+          </button>
+          <button onclick="openAuthModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold surface-subtle text-main">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Hesap Oluştur
+          </button>
+        </div>
+      </div>
+
+      <div id="experience-form-panel" class="hidden surface-card rounded-2xl p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div><h2 class="text-xl font-extrabold text-main">Yeni deneyim oluştur</h2><p class="text-xs text-dim mt-1">Deneyimini toplulukla paylaş.</p></div>
+          <button onclick="closeExperienceForm()" class="p-2 rounded-lg surface-subtle text-sub" aria-label="Formu kapat"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form id="experience-form" onsubmit="submitExperience(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="text-sm font-semibold text-sub">Araç / Model
+            <input id="exp-car" required maxlength="80" placeholder="Örn. Audi A4 1.8 TFSI" class="theme-input mt-2 w-full rounded-xl px-4 py-3 text-sm">
+          </label>
+          <label class="text-sm font-semibold text-sub">Deneyim başlığı
+            <input id="exp-title" required maxlength="100" placeholder="Örn. Uzun yol yakıt tüketimi" class="theme-input mt-2 w-full rounded-xl px-4 py-3 text-sm">
+          </label>
+          <label class="text-sm font-semibold text-sub">Kategori
+            <select id="exp-category" class="theme-input mt-2 w-full rounded-xl px-4 py-3 text-sm">
+              <option>Genel Deneyim</option><option>Yakıt Tüketimi</option><option>Bakım & Servis</option><option>Performans</option><option>Konfor</option><option>Kronik Sorunlar</option>
+            </select>
+          </label>
+          <label class="text-sm font-semibold text-sub">Puanın
+            <select id="exp-rating" class="theme-input mt-2 w-full rounded-xl px-4 py-3 text-sm">
+              <option value="5">★★★★★ — 5/5</option><option value="4">★★★★☆ — 4/5</option><option value="3">★★★☆☆ — 3/5</option><option value="2">★★☆☆☆ — 2/5</option><option value="1">★☆☆☆☆ — 1/5</option>
+            </select>
+          </label>
+          <label class="sm:col-span-2 text-sm font-semibold text-sub">Deneyimin
+            <textarea id="exp-body" required minlength="20" maxlength="2500" rows="5" placeholder="Aracınla ilgili deneyimini, artılarını ve eksilerini anlat..." class="theme-input mt-2 w-full rounded-xl px-4 py-3 text-sm"></textarea>
+          </label>
+          <div class="sm:col-span-2">
+            <label class="text-sm font-semibold text-sub">Fotoğraf ekle <span class="font-normal text-dim">(isteğe bağlı, en fazla 4 görsel)</span></label>
+            <input id="exp-images" type="file" accept="image/*" multiple onchange="previewExperienceImages(event)" class="theme-input mt-2 block w-full rounded-xl px-4 py-3 text-sm">
+            <div id="exp-image-preview" class="flex flex-wrap gap-3 mt-3"></div>
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-dim">Paylaşımlar bu tarayıcıda saklanır.</p>
+            <button type="submit" class="px-6 py-3 rounded-xl text-sm font-bold text-white" style="background:var(--accent-primary)">Deneyimi Yayınla</button>
+          </div>
+        </form>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <div><h2 class="text-xl font-extrabold text-main">Sürücülerin deneyimleri</h2><p class="text-xs text-dim mt-1">Topluluk tarafından paylaşılan son yazılar</p></div>
+        <span id="experience-count" class="text-xs font-bold text-dim"></span>
+      </div>
+      <div id="experience-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
   </main>
 
   <!-- ==========================================================================
@@ -391,6 +464,39 @@
     </div>
 
     <div id="lb-thumbs" class="mt-4 flex items-center gap-2 overflow-x-auto max-w-full py-1"></div>
+  </div>
+
+  <!-- ÜYELİK / GİRİŞ MODALI -->
+  <div id="auth-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" onclick="if(event.target===this)closeAuthModal()">
+    <div class="surface-card w-full max-w-md rounded-2xl p-6 sm:p-7 relative">
+      <button onclick="closeAuthModal()" class="absolute right-4 top-4 p-2 rounded-lg surface-subtle text-sub"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-white" style="background:var(--accent-primary)"><i data-lucide="user-round" class="w-6 h-6"></i></div>
+        <h2 id="auth-heading" class="text-2xl font-extrabold text-main mt-3">RidePULSE'a katıl</h2>
+        <p id="auth-subheading" class="text-sm text-dim mt-1">Deneyimlerini paylaşmak için hesabına giriş yap.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2.5 rounded-xl text-sm font-bold" style="background:var(--accent-primary);color:white">Giriş Yap</button>
+        <button id="auth-tab-register" onclick="setAuthMode('register')" class="py-2.5 rounded-xl text-sm font-bold surface-subtle text-main">Üye Ol</button>
+      </div>
+      <button onclick="demoGoogleSignIn()" class="w-full flex items-center justify-center gap-3 py-3 rounded-xl border font-semibold text-sm text-main" style="border-color:var(--border-color);background:var(--bg-secondary)">
+        <span class="font-extrabold text-lg">G</span> Google ile devam et
+      </button>
+      <div class="flex items-center gap-3 my-4"><div class="h-px flex-1" style="background:var(--border-color)"></div><span class="text-xs text-dim">veya e-posta ile</span><div class="h-px flex-1" style="background:var(--border-color)"></div></div>
+      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
+        <label id="auth-name-wrap" class="hidden text-xs font-semibold text-sub">Ad Soyad
+          <input id="auth-name" maxlength="60" autocomplete="name" placeholder="Adın ve soyadın" class="theme-input mt-1.5 w-full rounded-xl px-4 py-3 text-sm">
+        </label>
+        <label class="block text-xs font-semibold text-sub">E-posta
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="ornek@mail.com" class="theme-input mt-1.5 w-full rounded-xl px-4 py-3 text-sm">
+        </label>
+        <label class="block text-xs font-semibold text-sub">Şifre
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="En az 6 karakter" class="theme-input mt-1.5 w-full rounded-xl px-4 py-3 text-sm">
+        </label>
+        <p id="auth-note" class="text-[11px] text-dim">Demo üyelik sistemi: bilgiler yalnızca bu tarayıcıda saklanır. Gerçek Google OAuth ve güvenli hesap sistemi için sunucu kurulumu gerekir.</p>
+        <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white" style="background:var(--accent-primary)">Giriş Yap</button>
+      </form>
+    </div>
   </div>
 
   <!-- Toast Bildirim Kutusu -->
@@ -1949,6 +2055,181 @@
       }, 2800);
     }
 
+
+    /* ==========================================================================
+       TOPLULUK, DENEYİM PAYLAŞIMI VE DEMO ÜYELİK MODÜLÜ
+       Not: Gerçek Google OAuth / çok kullanıcılı üyelik için backend gerekir.
+       ========================================================================== */
+    const COMMUNITY_KEYS = { users: "ridepulse_users_v1", current: "ridepulse_current_user_v1", posts: "ridepulse_experiences_v1" };
+    let authMode = "login";
+    let pendingExperienceImages = [];
+
+    function communityRead(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; }
+    }
+    function communityWrite(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+    function safeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    }
+    function openCommunityPage() {
+      document.getElementById("view-showcase").classList.add("hidden");
+      document.getElementById("view-detail").classList.add("hidden");
+      document.getElementById("view-community").classList.remove("hidden");
+      renderExperiences();
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function closeCommunityPage() {
+      document.getElementById("view-community").classList.add("hidden");
+      if (location.hash.startsWith("#arac/")) handleRouteChange();
+      else {
+        document.getElementById("view-detail").classList.add("hidden");
+        document.getElementById("view-showcase").classList.remove("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function openAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      setAuthMode(communityRead(COMMUNITY_KEYS.current, null) ? "login" : "register");
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      const registering = mode === "register";
+      document.getElementById("auth-name-wrap").classList.toggle("hidden", !registering);
+      document.getElementById("auth-name").required = registering;
+      document.getElementById("auth-heading").textContent = registering ? "Hesap oluştur" : "Tekrar hoş geldin";
+      document.getElementById("auth-subheading").textContent = registering ? "RidePULSE topluluğuna ücretsiz katıl." : "Hesabına giriş yap ve deneyimlerini paylaş.";
+      document.getElementById("auth-submit").textContent = registering ? "Üye Ol" : "Giriş Yap";
+      document.getElementById("auth-tab-register").style.cssText = registering ? "background:var(--accent-primary);color:white" : "";
+      document.getElementById("auth-tab-login").style.cssText = !registering ? "background:var(--accent-primary);color:white" : "";
+      document.getElementById("auth-password").autocomplete = registering ? "new-password" : "current-password";
+    }
+    function setCurrentUser(user) {
+      communityWrite(COMMUNITY_KEYS.current, user);
+      document.getElementById("account-nav-label").textContent = user.name.split(" ")[0];
+      document.getElementById("account-nav-btn").title = user.email + " • Çıkış için tıkla";
+      document.getElementById("account-nav-btn").onclick = logoutCommunityUser;
+    }
+    function refreshCommunityAccount() {
+      const user = communityRead(COMMUNITY_KEYS.current, null);
+      if (user) setCurrentUser(user);
+      else {
+        document.getElementById("account-nav-label").textContent = "Üye Ol / Giriş";
+        document.getElementById("account-nav-btn").onclick = openAuthModal;
+      }
+    }
+    function submitAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const password = document.getElementById("auth-password").value;
+      const users = communityRead(COMMUNITY_KEYS.users, []);
+      if (authMode === "register") {
+        const name = document.getElementById("auth-name").value.trim();
+        if (users.some(user => user.email === email)) { showToast("Bu e-posta zaten kayıtlı. Giriş yapabilirsin."); setAuthMode("login"); return; }
+        const user = { name, email, password };
+        users.push(user); communityWrite(COMMUNITY_KEYS.users, users);
+        setCurrentUser({ name, email }); closeAuthModal(); showToast("Hesabın oluşturuldu, hoş geldin!");
+      } else {
+        const user = users.find(item => item.email === email && item.password === password);
+        if (!user) { showToast("E-posta veya şifre hatalı."); return; }
+        setCurrentUser({ name: user.name, email }); closeAuthModal(); showToast("Giriş başarılı, hoş geldin!");
+      }
+    }
+    function demoGoogleSignIn() {
+      const existing = communityRead(COMMUNITY_KEYS.current, null);
+      if (existing) { closeAuthModal(); showToast("Zaten giriş yapmışsın."); return; }
+      const email = prompt("Demo Google girişi için e-posta adresini yaz:");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("Geçerli bir e-posta adresi girilmedi."); return; }
+      const users = communityRead(COMMUNITY_KEYS.users, []);
+      let user = users.find(item => item.email === email.toLowerCase());
+      if (!user) {
+        const name = email.split("@")[0].replace(/[._-]/g, " ");
+        user = { name: name.replace(/\b\w/g, c => c.toUpperCase()), email: email.toLowerCase() };
+        users.push(user); communityWrite(COMMUNITY_KEYS.users, users);
+      }
+      setCurrentUser({ name: user.name, email: user.email });
+      closeAuthModal(); showToast("Demo Google girişi tamamlandı.");
+    }
+    function logoutCommunityUser() {
+      localStorage.removeItem(COMMUNITY_KEYS.current);
+      refreshCommunityAccount(); showToast("Oturum kapatıldı.");
+    }
+    function openExperienceForm() {
+      if (!communityRead(COMMUNITY_KEYS.current, null)) { openAuthModal(); showToast("Deneyim paylaşmak için önce üye ol veya giriş yap."); return; }
+      document.getElementById("experience-form-panel").classList.remove("hidden");
+      document.getElementById("experience-form-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function closeExperienceForm() { document.getElementById("experience-form-panel").classList.add("hidden"); }
+    function previewExperienceImages(event) {
+      const files = Array.from(event.target.files || []).slice(0, 4);
+      pendingExperienceImages = [];
+      const preview = document.getElementById("exp-image-preview");
+      preview.innerHTML = "";
+      files.forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingExperienceImages.push(reader.result);
+          const img = document.createElement("img");
+          img.src = reader.result; img.alt = "Deneyim fotoğrafı önizlemesi";
+          img.className = "w-24 h-20 rounded-xl object-cover border";
+          img.style.borderColor = "var(--border-color)";
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+      if ((event.target.files || []).length > 4) showToast("En fazla 4 fotoğraf ekleyebilirsin.");
+    }
+    function submitExperience(event) {
+      event.preventDefault();
+      const user = communityRead(COMMUNITY_KEYS.current, null);
+      if (!user) { openAuthModal(); return; }
+      const posts = communityRead(COMMUNITY_KEYS.posts, []);
+      posts.unshift({
+        id: "exp-" + Date.now(), author: user.name, email: user.email,
+        car: document.getElementById("exp-car").value.trim(),
+        title: document.getElementById("exp-title").value.trim(),
+        category: document.getElementById("exp-category").value,
+        rating: Number(document.getElementById("exp-rating").value),
+        body: document.getElementById("exp-body").value.trim(),
+        images: pendingExperienceImages.slice(0, 4),
+        date: new Date().toLocaleDateString("tr-TR")
+      });
+      try { communityWrite(COMMUNITY_KEYS.posts, posts); }
+      catch (_) { showToast("Fotoğraflar çok büyük. Daha küçük görseller seçip tekrar dene."); return; }
+      document.getElementById("experience-form").reset();
+      document.getElementById("exp-image-preview").innerHTML = "";
+      pendingExperienceImages = [];
+      closeExperienceForm(); renderExperiences(); showToast("Deneyimin yayınlandı!");
+    }
+    function renderExperiences() {
+      const posts = communityRead(COMMUNITY_KEYS.posts, []);
+      const list = document.getElementById("experience-list");
+      document.getElementById("experience-count").textContent = posts.length + " paylaşım";
+      if (!posts.length) {
+        list.innerHTML = `<div class="surface-card rounded-2xl p-10 text-center md:col-span-2"><div class="text-3xl mb-3">🚘</div><h3 class="font-bold text-main">Henüz deneyim paylaşılmamış</h3><p class="text-sm text-dim mt-1">İlk paylaşımı sen yap!</p><button onclick="openExperienceForm()" class="mt-4 px-4 py-2 rounded-xl text-sm font-bold text-white" style="background:var(--accent-primary)">İlk Deneyimi Paylaş</button></div>`;
+        return;
+      }
+      list.innerHTML = posts.map(post => `
+        <article class="surface-card rounded-2xl overflow-hidden">
+          ${post.images?.length ? `<div class="grid ${post.images.length > 1 ? "grid-cols-2" : "grid-cols-1"} gap-1">${post.images.map(src => `<img src="${src}" alt="Paylaşılan araç fotoğrafı" class="w-full h-44 object-cover">`).join("")}</div>` : ""}
+          <div class="p-5">
+            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent-primary)">${safeText(post.category)}</span><span class="text-xs text-dim">${safeText(post.date)}</span></div>
+            <h3 class="text-lg font-extrabold text-main mt-3">${safeText(post.title)}</h3>
+            <p class="text-xs font-semibold text-sub mt-1">${safeText(post.car)}</p>
+            <div class="text-amber-500 text-sm mt-2">${"★".repeat(post.rating)}${"☆".repeat(5-post.rating)}</div>
+            <p class="text-sm text-sub mt-3 whitespace-pre-line">${safeText(post.body)}</p>
+            <div class="flex items-center gap-2 mt-5 pt-4 border-t text-xs text-dim" style="border-color:var(--border-color)"><span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-white" style="background:var(--accent-primary)">${safeText(post.author.charAt(0).toUpperCase())}</span><span>${safeText(post.author)}</span></div>
+          </div>
+        </article>`).join("");
+    }
+
     window.addEventListener("hashchange", handleRouteChange);
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -1965,6 +2246,7 @@
       renderCategoryFilters();
       updateBadges();
       handleRouteChange();
+      refreshCommunityAccount();
       lucide.createIcons();
     });
   </script>
